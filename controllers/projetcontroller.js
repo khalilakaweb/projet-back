@@ -1,0 +1,141 @@
+const Business = require("../models/projet.model");
+
+//projet test controller
+exports.testProjet = (req, res) => {
+  try {
+    res.status(200).send("projet controller is working 🚀");
+  } catch (error) {
+    res.status(500).send("Server Error 🚨");
+  }
+  
+};
+
+// ✅ Add business project controller
+exports.addBusinessProject = async (req, res) => {
+  try {
+    const newBusinessProject = new Business(req.body);
+    await newBusinessProject.save();
+
+    res.status(201).send({
+      success: [{ msg: "New business project added successfully ✅" }],
+      business: newBusinessProject,
+    });
+  } catch (error) {
+    console.error("Error in adding a business project:", error.message);
+    res
+      .status(500)
+      .send({ errors: [{ msg: "Server error in adding a business project 🚨" }] });
+  }
+};
+
+// ✅ Get all business projects controller
+exports.getAllBusinessProjects = async (req, res) => {
+  try {
+    const businessProjects = await Business.find();
+    res.status(200).send({
+      success: [{ msg: "Business projects retrieved successfully ✅" }],
+      businessProjects: businessProjects || [],
+    });
+  } catch (error) {
+    console.error("Error in getting all business projects:", error.message);
+    res
+      .status(500)
+      .send({ errors: [{ msg: "Server error in getting all business projects 🚨" }] });
+  }
+};
+
+// ✅ Get business project by ID controller
+exports.getBusinessProjectById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const businessProject = await Business.findById(id);
+
+    if (!businessProject) {
+      return res
+        .status(404)
+        .send({ errors: [{ msg: "Business project not found 🚨" }] });
+    }
+
+    res.status(200).send({
+      success: [{ msg: "Business project retrieved successfully ✅" }],
+      businessProject,
+    });
+  } catch (error) {
+    console.error("Error in getting business project by ID:", error.message);
+    res
+      .status(500)
+      .send({ errors: [{ msg: "Server error in getting business project by ID 🚨" }] });
+  }
+};
+
+// ✅ Get business projects by maker controller
+exports.getBusinessProjectByMake = async (req, res) => {
+  try {
+    const { make } = req.query;
+    const businessProjects = await Business.find({
+      make: { $regex: make, $options: "i" },
+    });
+
+    res.status(200).send({
+      success: [{ msg: "Business projects retrieved successfully ✅" }],
+      businessProjects: businessProjects || [],
+    });
+  } catch (error) {
+    console.error("Error in getting business projects by maker:", error.message);
+    res
+      .status(500)
+      .send({ errors: [{ msg: "Server error in getting business projects by maker 🚨" }] });
+  }
+};
+
+// ✅ Update business project controller
+exports.updateBusinessProject = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const updatedBusinessProject = await Business.findByIdAndUpdate(
+      id,
+      { $set: req.body },
+      { new: true }
+    );
+
+    if (!updatedBusinessProject) {
+      return res
+        .status(404)
+        .send({ errors: [{ msg: "Business project not found 🚨" }] });
+    }
+
+    res.status(200).send({
+      success: [{ msg: "Business project updated successfully ✅" }],
+      updatedBusinessProject,
+    });
+  } catch (error) {
+    console.error("Error in updating business project:", error.message);
+    res
+      .status(500)
+      .send({ errors: [{ msg: "Server error in updating business project 🚨" }] });
+  }
+};
+
+// ✅ Delete business project controller
+exports.deleteBusinessProject = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const deletedBusinessProject = await Business.findByIdAndDelete(id);
+
+    if (!deletedBusinessProject) {
+      return res
+        .status(404)
+        .send({ errors: [{ msg: "Business project not found 🚨" }] });
+    }
+
+    res.status(200).send({
+      success: [{ msg: "Business project deleted successfully ✅" }],
+      deletedBusinessProject,
+    });
+  } catch (error) {
+    console.error("Error in deleting business project:", error.message);
+    res
+      .status(500)
+      .send({ errors: [{ msg: "Server error in deleting business project 🚨" }] });
+  }
+};
